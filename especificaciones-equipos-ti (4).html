@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Especificaciones - Equipos TI</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: #f3f4f6;
+    color: #1f2937;
+    margin: 0;
+    padding: 32px 16px;
+  }
+  .wrap { max-width: 640px; margin: 0 auto; }
+
+  .field-row { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .required-note { font-size: 12px; color: #9ca3af; margin: 0 0 14px; }
+  .required-note .star { color: #ef4444; }
+  label .star { color: #ef4444; margin-left: 2px; }
+  input.invalid { border-color: #ef4444; }
+  .error-text { font-size: 11.5px; color: #ef4444; margin: 4px 2px 0; display: none; }
+  .field-row label { font-size: 13px; color: #4b5563; white-space: nowrap; }
+  select, input[type=text], input[type=number] {
+    width: 100%;
+    height: 38px;
+    padding: 0 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 14px;
+    background: #fff;
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 18px 20px;
+  }
+  .card-title { font-size: 13px; color: #4b5563; margin: 0 0 14px; }
+
+  .add-row { display: flex; gap: 8px; align-items: flex-end; padding-bottom: 8px; }
+  .add-row > div { flex: 1; }
+  .add-row label { display: block; font-size: 12px; color: #4b5563; margin-bottom: 4px; }
+  .hint { font-size: 11.5px; color: #9ca3af; margin: 4px 2px 0; }
+
+  button#add-btn {
+    height: 38px;
+    padding: 0 16px;
+    border-radius: 8px;
+    border: 1px solid #1f2937;
+    background: #1f2937;
+    color: #fff;
+    font-size: 14px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  button#add-btn:hover { background: #111827; }
+
+  .added-wrap { border-top: 1px solid #e5e7eb; padding-top: 14px; margin-top: 10px; }
+  .added-title { font-size: 12px; color: #6b7280; margin: 0 0 10px; font-weight: 600; }
+  .empty-msg { font-size: 13px; color: #9ca3af; padding: 4px 0; }
+  .spec-list { display: flex; flex-direction: column; gap: 8px; }
+  .spec-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #f9fafb;
+    border-radius: 8px;
+    padding: 8px 12px;
+  }
+  .spec-item .label { font-size: 13px; font-weight: 600; }
+  .spec-item .value { font-size: 13px; color: #4b5563; margin-left: 8px; }
+  .rm-btn {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    color: #9ca3af;
+    font-size: 16px;
+    line-height: 1;
+    padding: 4px 6px;
+  }
+  .rm-btn:hover { color: #ef4444; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="required-note"><span class="star">*</span> Campo obligatorio</p>
+
+  <div class="field-row">
+    <label for="cat-select">Subfamilia</label>
+    <select id="cat-select"></select>
+  </div>
+
+  <div class="field-row">
+    <label for="marca-input">Marca <span class="star">*</span></label>
+    <div style="flex:1">
+      <select id="marca-input">
+        <option value="">Selecciona una marca</option>
+        <option value="Dell">Dell</option>
+        <option value="HP">HP</option>
+        <option value="Lenovo">Lenovo</option>
+        <option value="Asus">Asus</option>
+        <option value="Acer">Acer</option>
+        <option value="Apple">Apple</option>
+        <option value="Samsung">Samsung</option>
+        <option value="MSI">MSI</option>
+        <option value="TP-Link">TP-Link</option>
+        <option value="Cisco">Cisco</option>
+        <option value="Ubiquiti">Ubiquiti</option>
+        <option value="Epson">Epson</option>
+        <option value="Canon">Canon</option>
+        <option value="Brother">Brother</option>
+        <option value="Otra">Otra</option>
+      </select>
+      <p id="marca-error" class="error-text">Selecciona la marca del equipo.</p>
+    </div>
+  </div>
+
+  <div class="field-row">
+    <label for="modelo-input">Modelo <span class="star">*</span></label>
+    <div style="flex:1">
+      <input id="modelo-input" type="text" placeholder="Ej: Latitude 5440">
+      <p id="modelo-error" class="error-text">Ingresa el modelo del equipo.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="card-title">Especificaciones</p>
+
+    <div class="add-row">
+      <div>
+        <label for="attr-select">Tipo de especificación</label>
+        <select id="attr-select"></select>
+      </div>
+      <div id="value-wrap"></div>
+      <button id="add-btn" type="button">+ Agregar</button>
+    </div>
+    <p id="hint-text" class="hint"></p>
+
+    <div class="added-wrap">
+      <p class="added-title">Especificaciones agregadas</p>
+      <div id="empty-msg" class="empty-msg">No hay especificaciones agregadas todavía.</div>
+      <div id="spec-list" class="spec-list"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// Catálogo de especificaciones posibles por subfamilia.
+// "hint" es la indicación que ve el usuario para saber qué escribir.
+const CATALOGO = {
+  laptop: [
+    { clave: 'procesador',      etiqueta: 'Procesador',         tipo: 'texto', hint: 'Escribe marca y modelo. Ej: Intel Core i7-1265U' },
+    { clave: 'ram',             etiqueta: 'Memoria RAM',        tipo: 'texto', hint: 'Escribe cantidad y tipo. Ej: 16 GB DDR4' },
+    { clave: 'disco_tipo',      etiqueta: 'Tipo de disco',      tipo: 'select', hint: 'Escribe: SSD, HDD o NVMe' },
+    { clave: 'disco_capacidad', etiqueta: 'Capacidad de disco', tipo: 'texto', hint: 'Escribe solo el número en GB. Ej: 512' },
+    { clave: 'so',              etiqueta: 'Sistema operativo',  tipo: 'texto', hint: 'Ej: Windows 11 Pro 64-bit' },
+    { clave: 'color',           etiqueta: 'Color',              tipo: 'texto', hint: 'Ej: Gris espacial' }
+  ],
+  all_in_one: [
+    { clave: 'procesador',      etiqueta: 'Procesador',         tipo: 'texto', hint: 'Escribe marca y modelo. Ej: Intel Core i5-1240P' },
+    { clave: 'ram',             etiqueta: 'Memoria RAM',        tipo: 'texto', hint: 'Escribe cantidad y tipo. Ej: 8 GB DDR4' },
+    { clave: 'tamano_pantalla', etiqueta: 'Tamaño de pantalla', tipo: 'texto', hint: 'Escribe solo el número en pulgadas. Ej: 23.8' },
+    { clave: 'resolucion',      etiqueta: 'Resolución',         tipo: 'select', hint: 'Escribe: HD, Full HD, 2K o 4K' }
+  ],
+  router: [
+    { clave: 'estandar_wifi', etiqueta: 'Estándar WiFi',     tipo: 'select', hint: 'Escribe: WiFi 4, WiFi 5, WiFi 6 o WiFi 6E' },
+    { clave: 'puertos_lan',  etiqueta: 'Puertos LAN',       tipo: 'numero', hint: 'Escribe solo el número de puertos' },
+    { clave: 'bandas',       etiqueta: 'Bandas',            tipo: 'select', hint: 'Escribe: Single-band, Dual-band o Tri-band' }
+  ],
+  switch_: [
+    { clave: 'puertos',       etiqueta: 'Número de puertos', tipo: 'numero', hint: 'Escribe solo el número' },
+    { clave: 'velocidad',     etiqueta: 'Velocidad',         tipo: 'select', hint: 'Escribe: 100 Mbps, 1 Gbps o 10 Gbps' },
+    { clave: 'administrable', etiqueta: 'Administrable',     tipo: 'booleano', hint: 'Escribe: Sí o No' },
+    { clave: 'poe',           etiqueta: 'Soporta PoE',       tipo: 'booleano', hint: 'Escribe: Sí o No' }
+  ],
+  impresora: [
+    { clave: 'tipo_impresion',  etiqueta: 'Tipo de impresión',  tipo: 'select', hint: 'Escribe: Láser, Inyección de tinta o Térmica' },
+    { clave: 'color_impresion', etiqueta: 'Impresión a color',  tipo: 'booleano', hint: 'Escribe: Sí o No' },
+    { clave: 'conectividad',    etiqueta: 'Conectividad',       tipo: 'select', hint: 'Escribe: USB, WiFi o Ethernet' }
+  ],
+  servidor: [
+    { clave: 'procesador',    etiqueta: 'Procesador',       tipo: 'texto', hint: 'Escribe marca y modelo. Ej: Intel Xeon Silver 4310' },
+    { clave: 'ram',           etiqueta: 'Memoria RAM',      tipo: 'texto', hint: 'Escribe cantidad y tipo. Ej: 64 GB ECC' },
+    { clave: 'discos',        etiqueta: 'Discos',           tipo: 'texto', hint: 'Ej: 4x 2TB en RAID 10' },
+    { clave: 'fuentes_poder', etiqueta: 'Fuentes de poder', tipo: 'select', hint: 'Escribe: Simple o Redundante' }
+  ]
+};
+
+const NOMBRES = {
+  laptop: 'Laptop',
+  all_in_one: 'All in one',
+  router: 'Router',
+  switch_: 'Switch de red',
+  impresora: 'Impresora',
+  servidor: 'Servidor'
+};
+
+const catSel    = document.getElementById('cat-select');
+const attrSel   = document.getElementById('attr-select');
+const valueWrap = document.getElementById('value-wrap');
+const hintText  = document.getElementById('hint-text');
+const specList  = document.getElementById('spec-list');
+const emptyMsg  = document.getElementById('empty-msg');
+
+let added = [];
+
+Object.keys(CATALOGO).forEach(key => {
+  const opt = document.createElement('option');
+  opt.value = key;
+  opt.textContent = NOMBRES[key];
+  catSel.appendChild(opt);
+});
+
+function atributosDisponibles() {
+  return CATALOGO[catSel.value].filter(a => !added.some(x => x.clave === a.clave));
+}
+
+function pintarSelectAtributos() {
+  const disponibles = atributosDisponibles();
+  attrSel.innerHTML = disponibles.length
+    ? disponibles.map(a => `<option value="${a.clave}">${a.etiqueta}</option>`).join('')
+    : `<option value="">Todas agregadas</option>`;
+  pintarInputValor();
+}
+
+function pintarInputValor() {
+  const disponibles = atributosDisponibles();
+  const attr = disponibles.find(a => a.clave === attrSel.value) || disponibles[0];
+
+  if (!attr) { valueWrap.innerHTML = ''; hintText.textContent = ''; return; }
+
+  valueWrap.innerHTML = `<label for="value-input">Valor</label><input id="value-input" type="text" placeholder="Escribe el valor">`;
+  hintText.textContent = attr.hint || '';
+}
+
+function pintarListaAgregadas() {
+  emptyMsg.style.display = added.length ? 'none' : 'block';
+
+  specList.innerHTML = added.map((s, i) => `
+    <div class="spec-item">
+      <div>
+        <span class="label">${s.etiqueta}</span>
+        <span class="value">${s.valor}</span>
+      </div>
+      <button type="button" class="rm-btn" data-i="${i}" aria-label="Eliminar">&times;</button>
+    </div>
+  `).join('');
+
+  specList.querySelectorAll('.rm-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      added.splice(+e.currentTarget.dataset.i, 1);
+      refrescarTodo();
+    });
+  });
+}
+
+function refrescarTodo() {
+  pintarSelectAtributos();
+  pintarListaAgregadas();
+}
+
+catSel.addEventListener('change', () => {
+  added = [];
+  refrescarTodo();
+});
+
+attrSel.addEventListener('change', pintarInputValor);
+
+function validarObligatorios() {
+  const marca = document.getElementById('marca-input');
+  const modelo = document.getElementById('modelo-input');
+  const marcaError = document.getElementById('marca-error');
+  const modeloError = document.getElementById('modelo-error');
+  let valido = true;
+
+  if (marca.value.trim() === '') {
+    marca.classList.add('invalid');
+    marcaError.style.display = 'block';
+    valido = false;
+  } else {
+    marca.classList.remove('invalid');
+    marcaError.style.display = 'none';
+  }
+
+  if (modelo.value.trim() === '') {
+    modelo.classList.add('invalid');
+    modeloError.style.display = 'block';
+    valido = false;
+  } else {
+    modelo.classList.remove('invalid');
+    modeloError.style.display = 'none';
+  }
+
+  return valido;
+}
+
+document.getElementById('marca-input').addEventListener('input', validarObligatorios);
+document.getElementById('modelo-input').addEventListener('input', validarObligatorios);
+
+document.getElementById('add-btn').addEventListener('click', () => {
+  if (!validarObligatorios()) return;
+
+  const disponibles = atributosDisponibles();
+  const attr = disponibles.find(a => a.clave === attrSel.value) || disponibles[0];
+  if (!attr) return;
+
+  const valorInput = document.getElementById('value-input');
+  if (!valorInput || valorInput.value === '') return;
+
+  added.push({ clave: attr.clave, etiqueta: attr.etiqueta, valor: valorInput.value });
+  refrescarTodo();
+});
+
+refrescarTodo();
+</script>
+</body>
+</html>
