@@ -89,31 +89,14 @@
   <p class="required-note"><span class="star">*</span> Campo obligatorio</p>
 
   <div class="field-row">
-    <label for="cat-select">Subfamilia</label>
+    <label for="cat-select">Familia</label>
     <select id="cat-select"></select>
   </div>
 
   <div class="field-row">
     <label for="marca-input">Marca <span class="star">*</span></label>
     <div style="flex:1">
-      <select id="marca-input">
-        <option value="">Selecciona una marca</option>
-        <option value="Dell">Dell</option>
-        <option value="HP">HP</option>
-        <option value="Lenovo">Lenovo</option>
-        <option value="Asus">Asus</option>
-        <option value="Acer">Acer</option>
-        <option value="Apple">Apple</option>
-        <option value="Samsung">Samsung</option>
-        <option value="MSI">MSI</option>
-        <option value="TP-Link">TP-Link</option>
-        <option value="Cisco">Cisco</option>
-        <option value="Ubiquiti">Ubiquiti</option>
-        <option value="Epson">Epson</option>
-        <option value="Canon">Canon</option>
-        <option value="Brother">Brother</option>
-        <option value="Otra">Otra</option>
-      </select>
+      <select id="marca-input"></select>
       <p id="marca-error" class="error-text">Selecciona la marca del equipo.</p>
     </div>
   </div>
@@ -190,6 +173,15 @@ const CATALOGO = {
   ]
 };
 
+const MARCAS = {
+  laptop: ['Dell', 'HP', 'Lenovo', 'Asus', 'Acer', 'Apple', 'MSI', 'Otra'],
+  all_in_one: ['HP', 'Dell', 'Lenovo', 'Apple', 'Asus', 'Otra'],
+  router: ['TP-Link', 'Cisco', 'Ubiquiti', 'Asus', 'Netgear', 'Otra'],
+  switch_: ['Cisco', 'TP-Link', 'Ubiquiti', 'HP', 'Netgear', 'Otra'],
+  impresora: ['Epson', 'HP', 'Canon', 'Brother', 'Otra'],
+  servidor: ['Dell', 'HP', 'Lenovo', 'Otra']
+};
+
 const NOMBRES = {
   laptop: 'Laptop',
   all_in_one: 'All in one',
@@ -258,6 +250,13 @@ function pintarListaAgregadas() {
   });
 }
 
+function pintarSelectMarcas() {
+  const marcaSel = document.getElementById('marca-input');
+  const marcas = MARCAS[catSel.value] || [];
+  marcaSel.innerHTML = `<option value="">Selecciona una marca</option>` +
+    marcas.map(m => `<option value="${m}">${m}</option>`).join('');
+}
+
 function refrescarTodo() {
   pintarSelectAtributos();
   pintarListaAgregadas();
@@ -265,6 +264,7 @@ function refrescarTodo() {
 
 catSel.addEventListener('change', () => {
   added = [];
+  pintarSelectMarcas();
   refrescarTodo();
 });
 
@@ -315,6 +315,7 @@ document.getElementById('add-btn').addEventListener('click', () => {
   refrescarTodo();
 });
 
+pintarSelectMarcas();
 refrescarTodo();
 </script>
 </body>
